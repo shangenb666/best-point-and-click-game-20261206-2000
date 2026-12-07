@@ -1,0 +1,293 @@
+/* The Brasswick Clock — storybook point-and-click adventure.
+   Warm brass, deep teal night, parchment dialogue. All art is drawn in
+   code (inline SVG in game.js); this sheet only styles the chrome.
+   Fixed 1280x800 stage: the game is built for a desktop browser window. */
+:root {
+  --brass: #c9962e;
+  --brass-light: #f2c14e;
+  --brass-dark: #8a6414;
+  --ink: #241a10;
+  --parchment: #f6e8c8;
+  --parchment-dark: #e8d3a2;
+  --teal: #123a44;
+  --teal-dark: #0a242c;
+  --cream: #fff7e0;
+  --red: #b3402e;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  background: #0a242c;
+  font-family: Georgia, 'Times New Roman', serif;
+  color: var(--ink);
+  overflow: hidden;
+}
+#app {
+  width: 1280px; height: 800px;
+  margin: 0 auto;
+  position: relative;
+  background: linear-gradient(180deg, #0e2f3a 0%, #123a44 55%, #0a242c 100%);
+  box-shadow: 0 0 60px rgba(0,0,0,.6);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ---------- top bar: title, objective, counters, buttons ---------- */
+#topbar {
+  position: absolute; top: 0; left: 0; right: 0; height: 52px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 14px;
+  background: linear-gradient(180deg, rgba(10,36,44,.96), rgba(10,36,44,.82));
+  border-bottom: 2px solid var(--brass);
+  z-index: 30;
+}
+#topbar .gametitle {
+  font-size: 19px; font-weight: bold; letter-spacing: .5px;
+  color: var(--brass-light); white-space: nowrap;
+  text-shadow: 0 2px 0 rgba(0,0,0,.5);
+}
+#topbar .gametitle small {
+  display: block; font-size: 10px; letter-spacing: 2.5px;
+  color: #9fc3c9; font-weight: normal; text-transform: uppercase;
+}
+#objective {
+  flex: 1; min-width: 0;
+  font-size: 14px; font-style: italic; color: var(--cream);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#objective b { color: var(--brass-light); font-style: normal; }
+#counters {
+  font-size: 12.5px; color: #cfe3e6; white-space: nowrap;
+  background: rgba(255,247,224,.08);
+  border: 1px solid rgba(242,193,78,.45);
+  border-radius: 20px; padding: 4px 10px;
+}
+#counters b { color: var(--brass-light); }
+.tbtn {
+  font-family: Georgia, serif; font-size: 13px; cursor: pointer;
+  color: var(--ink); background: linear-gradient(180deg, var(--brass-light), var(--brass));
+  border: 1px solid var(--brass-dark); border-radius: 6px;
+  padding: 6px 11px; font-weight: bold; white-space: nowrap;
+}
+.tbtn:hover { filter: brightness(1.12); }
+.tbtn:active { transform: translateY(1px); }
+.tbtn.ghost {
+  background: transparent; color: var(--cream);
+  border: 1px solid rgba(255,247,224,.4); font-weight: normal;
+}
+.tbtn.ghost:hover { background: rgba(255,247,224,.12); }
+
+/* ---------- scene navigation (the six places) ---------- */
+#scenenav {
+  position: absolute; top: 60px; left: 12px; z-index: 25;
+  display: flex; flex-direction: column; gap: 6px;
+}
+#scenenav button {
+  font-family: Georgia, serif; font-size: 12.5px; text-align: left;
+  width: 148px; padding: 6px 10px; cursor: pointer;
+  color: var(--cream); background: rgba(10,36,44,.78);
+  border: 1px solid rgba(242,193,78,.55); border-radius: 6px;
+}
+#scenenav button:hover:not(:disabled) { background: rgba(201,150,46,.35); }
+#scenenav button.active {
+  background: linear-gradient(180deg, var(--brass-light), var(--brass));
+  color: var(--ink); font-weight: bold;
+}
+#scenenav button:disabled { opacity: .45; cursor: not-allowed; }
+#scenenav button .lock { float: right; }
+
+/* ---------- stage: the painted scene ---------- */
+#stage {
+  position: absolute; top: 52px; left: 0; right: 0; bottom: 176px;
+  overflow: hidden;
+}
+#stage svg.scene { width: 100%; height: 100%; display: block; }
+#scenelabel {
+  position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+  font-size: 13px; letter-spacing: 3px; text-transform: uppercase;
+  color: rgba(255,247,224,.85); text-shadow: 0 1px 3px #000;
+  background: rgba(10,36,44,.55); padding: 3px 14px; border-radius: 20px;
+  pointer-events: none; z-index: 5;
+}
+
+/* Hotspots: glowing, clearly clickable, with a label on hover. */
+.hotspot {
+  position: absolute; transform: translate(-50%, -50%);
+  width: 44px; height: 44px; border-radius: 50%;
+  border: none; background: transparent; cursor: pointer;
+  z-index: 10; padding: 0;
+}
+.hotspot .ring {
+  position: absolute; inset: 6px; border-radius: 50%;
+  border: 2px solid rgba(255,247,224,.95);
+  background: radial-gradient(circle, rgba(242,193,78,.85) 0%, rgba(242,193,78,.25) 55%, transparent 75%);
+  box-shadow: 0 0 14px 3px rgba(242,193,78,.65);
+  animation: pulse 1.8s ease-in-out infinite;
+}
+.hotspot .dot {
+  position: absolute; left: 50%; top: 50%; width: 9px; height: 9px;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  background: #fff7e0; box-shadow: 0 0 8px 2px rgba(242,193,78,.9);
+}
+.hotspot:hover .ring, .hotspot.armed .ring {
+  background: radial-gradient(circle, rgba(255,220,120,.95) 0%, rgba(242,193,78,.55) 60%, transparent 80%);
+  box-shadow: 0 0 22px 7px rgba(242,193,78,.9);
+  animation: none;
+}
+.hotspot.armed .ring { border-color: #ffe98a; }
+.hotspot .hlabel {
+  position: absolute; left: 50%; bottom: 46px; transform: translateX(-50%);
+  background: rgba(20,14,6,.92); color: var(--cream);
+  font-size: 13px; font-family: Georgia, serif; white-space: nowrap;
+  padding: 4px 10px; border-radius: 5px; border: 1px solid var(--brass);
+  opacity: 0; pointer-events: none; transition: opacity .12s;
+}
+.hotspot:hover .hlabel, .hotspot.armed .hlabel { opacity: 1; }
+.hotspot.solved .ring { border-color: #8fd6a0; box-shadow: 0 0 10px 2px rgba(143,214,160,.5); }
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: .95; }
+  50% { transform: scale(1.22); opacity: .6; }
+}
+
+/* ---------- dialogue box ---------- */
+#dialogue {
+  position: absolute; left: 0; right: 0; bottom: 96px; height: 80px;
+  z-index: 20; display: flex; gap: 12px; align-items: stretch;
+  padding: 8px 16px 4px;
+  pointer-events: none;
+}
+#dialogue .portrait {
+  flex: 0 0 64px; height: 64px; border-radius: 50%;
+  border: 3px solid var(--brass); overflow: hidden;
+  background: #274b57; box-shadow: 0 2px 8px rgba(0,0,0,.5);
+}
+#dialogue .portrait svg { width: 100%; height: 100%; display: block; }
+#dialogue .bubble {
+  flex: 1; background: linear-gradient(180deg, var(--parchment), var(--parchment-dark));
+  border: 2px solid var(--brass-dark); border-radius: 12px;
+  padding: 8px 14px; box-shadow: 0 4px 14px rgba(0,0,0,.45);
+  overflow: hidden;
+}
+#dialogue .speaker {
+  font-size: 12px; font-weight: bold; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--brass-dark);
+}
+#dialogue .line {
+  font-size: 16.5px; line-height: 1.32; color: var(--ink);
+  margin-top: 2px;
+}
+#dialogue .line .q { color: #5a3a12; }
+
+/* ---------- inventory strip ---------- */
+#inventory {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 96px;
+  z-index: 20; display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px;
+  background: linear-gradient(180deg, rgba(36,26,16,.92), rgba(20,14,6,.97));
+  border-top: 2px solid var(--brass);
+}
+#inventory .invlabel {
+  flex: 0 0 auto; color: var(--brass-light); font-size: 12px;
+  letter-spacing: 2px; text-transform: uppercase; text-align: center;
+  line-height: 1.5;
+}
+#inventory .invlabel small { display: block; color: #c9a86a; letter-spacing: 1px; text-transform: none; font-size: 11px; font-style: italic; }
+#invslots { display: flex; gap: 8px; flex: 1; min-width: 0; overflow-x: auto; }
+.invslot {
+  flex: 0 0 76px; height: 76px; border-radius: 10px; cursor: pointer;
+  background: linear-gradient(180deg, #3a2c17, #241a10);
+  border: 2px solid #6b5322; position: relative;
+  font-family: Georgia, serif; padding: 0;
+}
+.invslot:hover { border-color: var(--brass-light); }
+.invslot.selected {
+  border-color: #ffe98a; box-shadow: 0 0 0 2px #ffe98a, 0 0 18px 4px rgba(242,193,78,.75);
+  background: linear-gradient(180deg, #6b4d1c, #3a2c17);
+}
+.invslot svg { width: 40px; height: 40px; display: block; margin: 6px auto 0; }
+.invslot .iname {
+  position: absolute; left: 2px; right: 2px; bottom: 3px;
+  font-size: 10.5px; color: var(--cream); text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.invslot .keynum {
+  position: absolute; top: 2px; left: 5px; font-size: 10px; color: #c9a86a;
+}
+.invslot.empty { opacity: .35; cursor: default; border-style: dashed; }
+.invslot.empty svg { opacity: .5; }
+#invhint {
+  flex: 0 0 190px; font-size: 12px; color: #c9a86a; font-style: italic;
+  line-height: 1.45; text-align: right;
+}
+
+/* ---------- title overlay ---------- */
+.overlay {
+  position: absolute; inset: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(10,36,44,.55) 0%, rgba(6,20,25,.88) 100%);
+}
+.overlay .panel {
+  width: 640px; max-width: 90%;
+  background: linear-gradient(180deg, #fdf3d0, #f0dcab);
+  border: 3px solid var(--brass); border-radius: 16px;
+  padding: 30px 36px 26px; text-align: center;
+  box-shadow: 0 18px 60px rgba(0,0,0,.7);
+}
+.overlay .panel h1 {
+  margin: 0; font-size: 44px; line-height: 1.05; color: #3a2a10;
+  text-shadow: 0 2px 0 #fff8;
+}
+.overlay .panel h2 {
+  margin: 6px 0 0; font-size: 15px; font-weight: normal; font-style: italic;
+  letter-spacing: 1px; color: #6b5322;
+}
+.overlay .panel .story {
+  margin: 16px 0 4px; font-size: 15.5px; line-height: 1.55; color: var(--ink);
+  text-align: left;
+}
+.overlay .panel .specs {
+  margin: 14px 0 0; font-size: 12.5px; color: #5a3a12; line-height: 1.7;
+  border-top: 1px dashed #b08d3e; padding-top: 10px;
+}
+.overlay .panel .specs b { color: var(--brass-dark); }
+.bigbtn {
+  font-family: Georgia, serif; font-size: 20px; font-weight: bold;
+  margin-top: 20px; padding: 12px 42px; cursor: pointer;
+  color: var(--ink); background: linear-gradient(180deg, var(--brass-light), var(--brass));
+  border: 2px solid var(--brass-dark); border-radius: 10px;
+  box-shadow: 0 4px 0 var(--brass-dark);
+}
+.bigbtn:hover { filter: brightness(1.1); }
+.bigbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--brass-dark); }
+.overlay .panel .keys {
+  margin-top: 14px; font-size: 12px; color: #7a6435; line-height: 1.6;
+}
+
+/* ---------- win overlay ---------- */
+#winOverlay .panel h1 { color: #1d4d2a; }
+#winOverlay .stats {
+  display: flex; justify-content: center; gap: 26px; margin: 14px 0 2px;
+  font-size: 14px; color: #3a2a10;
+}
+#winOverlay .stats b { display: block; font-size: 26px; color: var(--brass-dark); }
+
+/* ---------- accessibility: keyboard focus, reduced motion ---------- */
+.hotspot:focus-visible, .invslot:focus-visible, .tbtn:focus-visible, .bigbtn:focus-visible, #scenenav button:focus-visible {
+  outline: 3px solid #ffe98a;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hotspot .ring { animation: none; }
+  #winOverlay .panel { animation: none; }
+}
+
+/* ---------- hint toast ---------- */
+#toast {
+  position: absolute; top: 60px; right: 14px; z-index: 35;
+  width: 300px; padding: 10px 14px; font-size: 13.5px; line-height: 1.45;
+  background: rgba(20,14,6,.94); color: var(--cream);
+  border: 1px solid var(--brass); border-radius: 10px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.5); display: none;
+}
+#toast b { color: var(--brass-light); }
+#status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

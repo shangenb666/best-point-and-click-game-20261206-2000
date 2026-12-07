@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Brasswick Clock: a point-and-click adventure. Nora Quill has one night to fix the Great Clock before the Winter Lights festival. 7 scenes, 81 hotspots, 11 puzzles, 15 items.">
+<title>The Brasswick Clock — a point-and-click adventure</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<!-- The Brasswick Clock — page shell. Loads only ./style.css, ./game.js and
+     ./cellar.js, all under game/: no network, no fonts, no libraries.
+     Screenshot presets:
+     ?shot=title|scene|puzzle|inventory|ending|belfry|cellar (see game.js applyShot). -->
+<div id="app">
+  <div id="topbar">
+    <div class="gametitle">The Brasswick Clock<small>Brasswick &middot; Winter Lights Eve</small></div>
+    <div id="objective"><b>Objective: Oil the rusty drawer in the workshop.</b></div>
+    <div id="counters">Puzzles <b>0/11</b></div>
+    <button class="tbtn" id="hintBtn" type="button">Hint (H)</button>
+    <button class="tbtn ghost" id="soundBtn" type="button">Sound: On</button>
+    <button class="tbtn ghost" id="restartBtn" type="button">Restart (R)</button>
+  </div>
+
+  <div id="scenenav" aria-label="Places"></div>
+  <div id="stage"></div>
+
+  <div id="dialogue" aria-label="Dialogue">
+    <div class="portrait" id="dlg-portrait"></div>
+    <div class="bubble">
+      <div class="speaker" id="dlg-speaker">Nora</div>
+      <div class="line" id="dlg-line">The Great Clock stopped at 11:58, and the Winter Lights begin at midnight.</div>
+    </div>
+  </div>
+
+  <div id="inventory" aria-label="Inventory">
+    <div class="invlabel">Inventory<small>click an item,<br>then a glowing spot</small></div>
+    <div id="invslots"></div>
+    <div id="invhint">Click an item to use it, then click a glowing spot. Click two items to combine them.</div>
+  </div>
+
+  <div id="toast" role="status"></div>
+
+  <div id="titleOverlay" class="overlay">
+    <div class="panel">
+      <h1>The Brasswick Clock</h1>
+      <h2>A point-and-click adventure in seven painted scenes</h2>
+      <p class="story">Snow is falling on Brasswick, and the Great Clock has stopped at 11:58.
+      If it does not chime twelve, the Winter Lights stay dark and the festival is lost.
+      Old Tobin has sprained his ankle &mdash; so his apprentice, <b>Nora Quill, 19</b>,
+      must oil the drawer, open the tower, bribe the cat, fix the gear, fish the
+      pendulum weight out of the well, climb to the belfry to feed the pigeons and
+      free the Great Bell, feed the cellar furnace and free the counterweight,
+      and wind the clock herself &mdash; before midnight.</p>
+      <p class="specs"><b>7 scenes</b> &middot; <b>81 hotspots</b> &middot; <b>11 puzzles</b> &middot;
+      <b>15 inventory items</b> &middot; <b>6 talking characters</b> &middot; <b>230+ dialogue lines</b> &middot;
+      <b>1 win ending</b> &mdash; all art drawn in code, all sound made in code, no network.</p>
+      <p class="story">Side quest: climb the ladder to the <b>Belfry</b>, where Old Wren keeps the
+      Great Bell and forty pigeons &mdash; feed the birds, earn a straight clapper pin,
+      and open the louvers so the whole town hears midnight. And down the trapdoor
+      to the <b>Cellar</b>, where Ember the stoker keeps the furnace &mdash; feed it
+      coal, earn his spare chain, and free the driving weight so the clock keeps
+      ticking till spring.</p>
+      <button class="bigbtn" id="startBtn" type="button">Begin the Night</button>
+      <p class="keys">Mouse: click glowing spots and inventory items &nbsp;&middot;&nbsp;
+      Keys: 1&ndash;9 select an item &middot; H hint &middot; M sound &middot; R restart &middot; Esc put an item away</p>
+    </div>
+  </div>
+
+  <div id="winOverlay" class="overlay" style="display:none">
+    <div class="panel">
+      <h1>Midnight in Brasswick!</h1>
+      <h2>The Great Clock chimes twelve &mdash; and every window in town lights up.</h2>
+      <p class="story">DONG&hellip; DONG&hellip; DONG&hellip; Twelve strokes roll over the snow,
+      the festival lanterns blaze gold, and Baker Marta is already handing out buns.
+      Nora Quill, apprentice clockmaker, saved the Winter Lights &mdash; with oil, a cog,
+      a wool ball, a cat bribe, a tin of birdseed, a bell-keeper&rsquo;s straight pin,
+      a scoop of coal, and a stoker&rsquo;s spare chain.</p>
+      <div class="stats" id="win-stats"></div>
+      <button class="bigbtn" id="againBtn" type="button">Play Again</button>
+      <p class="keys">Thank you for playing The Brasswick Clock.</p>
+    </div>
+  </div>
+
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+<script src="./game.js"></script>
+<script src="./cellar.js"></script>
+</body>
+</html>
